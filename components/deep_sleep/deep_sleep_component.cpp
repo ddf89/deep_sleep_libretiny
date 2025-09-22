@@ -13,6 +13,7 @@ namespace deep_sleep {
 static const char *const TAG = "deep_sleep";
 
 static const char *const TIMEOUT_NAME = "deep_sleep_timeout";
+static const uint32_t TEARDOWN_TIMEOUT_DEEP_SLEEP_MS = 5000;
 
 bool global_has_deep_sleep = false;  // NOLINT(cppcoreguidelines-avoid-non-const-global-variables)
 
@@ -146,6 +147,8 @@ void DeepSleepComponent::begin_sleep(bool manual) {
     ESP_LOGI(TAG, "Sleeping for %" PRId64 "us", *this->sleep_duration_);
   }
   App.run_safe_shutdown_hooks();
+  App.teardown_components(TEARDOWN_TIMEOUT_DEEP_SLEEP_MS);
+  App.run_powerdown_hooks();
 
 #if defined(USE_ESP32) || defined(USE_LIBRETINY)
 #if !defined(USE_ESP32_VARIANT_ESP32C3) && !defined(USE_LIBRETINY)
